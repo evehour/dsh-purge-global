@@ -1,3 +1,10 @@
+# 1.9.15
+
+CSP-safe lazy drill loader release for **dsh-purge Global**.
+
+- Replaced `fetch` + `new Function` dynamic evaluation in the lazy drill console loader with a standard `<script>` tag factory loader (`window.__dshPurgeDrillFactory`), removing all `eval`/`new Function` calls from `client.js` and `lib/panel-assets/drill-client.js`.
+- Package: `dsh-purge-community-1.9.15.tgz`.
+
 # 1.9.14
 
 UI simplification, spacing consistency, and dead-code cleanup release for **dsh-purge Global**.
