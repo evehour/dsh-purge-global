@@ -8,8 +8,7 @@ let loaded = null;
 let pendingPromise = null;
 const pendingUI = [];
 
-function evaluateDrillBundle(code) {
-  const mod = { exports: {} };
+function invokeDrillFactory(factory) {
   const req = (id) => {
     if (id === "react") return React;
     if (id === "react-dom") return ReactDOM;
@@ -19,27 +18,46 @@ function evaluateDrillBundle(code) {
     typeof __PURGE_MODULE_URL__ !== "undefined"
       ? __PURGE_MODULE_URL__
       : undefined;
-  const fn = new Function(
-    "require",
-    "module",
-    "exports",
-    "__PURGE_MODULE_URL__",
-    code,
-  );
-  fn(req, mod, mod.exports, moduleUrl);
-  return mod.exports.__dshPurgeDrill || mod.exports.default || mod.exports;
+  return factory(req, moduleUrl);
+}
+
+function loadDrillScript(src) {
+  return new Promise((resolve, reject) => {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.__dshPurgeDrillFactory === "function"
+    ) {
+      resolve(window.__dshPurgeDrillFactory);
+      return;
+    }
+    if (typeof document === "undefined" || !document.createElement) {
+      reject(new Error("Document unavailable for drill script load"));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => {
+      script.remove();
+      const factory =
+        typeof window !== "undefined" ? window.__dshPurgeDrillFactory : null;
+      if (typeof factory === "function") resolve(factory);
+      else reject(new Error("Invalid drill bundle"));
+    };
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Failed to load drill script"));
+    };
+    (document.head || document.documentElement).appendChild(script);
+  });
 }
 
 export function loadDrill() {
   if (loaded) return Promise.resolve(loaded);
   if (pendingPromise) return pendingPromise;
-  const task = fetch(apiUrl("/dsh-purge/drill-client.js"), { method: "GET" })
-    .then((res) => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.text();
-    })
-    .then((code) => {
-      const drill = evaluateDrillBundle(code);
+  const task = loadDrillScript(apiUrl("/dsh-purge/drill-client.js"))
+    .then((factory) => {
+      const drill = invokeDrillFactory(factory);
       if (!drill || typeof drill.Panel !== "function")
         throw new Error("Invalid drill bundle");
       loaded = drill;

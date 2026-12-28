@@ -129,7 +129,10 @@ if (community) {
   });
   const drillOutput =
     "// Generated from src/vendor/drill.js by npm run build:client. Do not edit.\n" +
-    drillResult.outputFiles[0].text;
+    "(()=>{window.__dshPurgeDrillFactory=(require,__PURGE_MODULE_URL__)=>{\n" +
+    "var module={exports:{}};var exports=module.exports;\n" +
+    drillResult.outputFiles[0].text +
+    "\nreturn module.exports.__dshPurgeDrill||module.exports.default||module.exports;\n};})();\n";
   artifacts.push({
     dest: path.join(projectRoot, "lib/panel-assets/drill-client.js"),
     content: drillOutput,
