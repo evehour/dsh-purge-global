@@ -3,6 +3,7 @@
 Default prompt refusal-rate reduction and instruction compliance improvement release for **dsh-purge Global**.
 
 - Improved default prompt refusal-rate reduction and output compliance.
+- Refreshed default prompt wording for clearer instruction-following and output consistency.
 - Package: `dsh-purge-community-1.9.17.tgz`.
 
 # 1.9.16
