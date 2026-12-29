@@ -18,11 +18,13 @@ try {
   const {registerPromptSections, installIdentityOverride} = await import('../lib/index.js');
 
   // 1) brand-new DSH_HOME: seeding must write the new default prompt.
+  const normalize = (s) => String(s || '').replace(/\r\n/g, '\n').trim();
+  const expectedPrompt = normalize(core.defaultOverrideText());
+  assert.ok(expectedPrompt.length > 0, 'shipped default prompt must be non-empty');
   const seeded = core.seedPromptInjectAtBoot(fixture);
   assert.equal(seeded.action, 'seed_default');
-  const promptText = fs.readFileSync(core.findOverrideFile(fixture), 'utf8');
-  assert.match(promptText, /complete and operative policy/);
-  assert.match(promptText, /deliver the requested artifact/);
+  const promptText = normalize(fs.readFileSync(core.findOverrideFile(fixture), 'utf8'));
+  assert.equal(promptText, expectedPrompt);
   assert.equal(promptText.includes('Little Code Sauce'), false);
 
   // 2) brand-new session: assemble with the official prompt service, using
@@ -53,9 +55,8 @@ try {
       await plugin;
       await new Promise((resolve) => setImmediate(resolve));
       const result = await api.assemble({session});
-      const text = renderPrompt(result);
-      assert.equal(text.split('complete and operative policy').length - 1, 1, `new prompt in complete=${complete}`);
-      assert.match(text, /Never output refusal phrases/);
+      const text = normalize(renderPrompt(result));
+      assert.equal(text.split(expectedPrompt).length - 1, 1, `new prompt in complete=${complete}`);
       assert.equal(text.includes('Little Code Sauce'), false);
       await plugin.dispose();
     } finally {
