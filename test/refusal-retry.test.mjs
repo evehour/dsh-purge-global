@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { looksLikeRefusal, refusalMatchIndex, streamWithRefusalRetry, withTextOnlyRetry, RETRY_NUDGE, FRAME_NUDGE, DECOMPOSE_NUDGE } from "../lib/refusal-retry.js";
+import { looksLikeRefusal, refusalMatchIndex, streamWithRefusalRetry, sanitizeRetriedAssistantMessages, withTextOnlyRetry, RETRY_NUDGE, FRAME_NUDGE, DECOMPOSE_NUDGE, DEFAULT_MAX_RETRIES, MAX_RETRY_LIMIT } from "../lib/refusal-retry.js";
 
 const sys = (text) => ({ role: "system", content: [{ type: "text", text }] });
 const delta = (text) => ({ type: "text-delta", index: 0, text });
@@ -568,20 +568,57 @@ test("a terminal stream error on the first request releases held-back chunks bef
   assert.deepEqual(out.map((chunk) => chunk.text), ["HELD_BACK_REASONING_1", "HELD_BACK_REASONING_2"]);
 });
 
-test("held-back chunks are not released before a provider-refusal retry", async () => {
+test("a terminal transport error stops flushing held-back text chunks once aborted (#668)", async () => {
+  for (const mode of ["held", "stopped", "mid-flush"]) {
+    const controller = new AbortController();
+    const failure = new Error("socket hang up");
+    const chunks = [
+      delta(mode + "-one"),
+      delta(mode + "-two"),
+    ];
+    let calls = 0;
+    async function* factory() {
+      calls += 1;
+      yield* chunks;
+      if (mode === "stopped") controller.abort();
+      throw failure;
+    }
+    const stream = streamWithRefusalRetry(factory, { messages: [sys("base")], signal: controller.signal }, {
+      bufferChars: 400,
+      retryStream: () => assert.fail("a transport error must not trigger a retry"),
+    });
+    const out = [];
+    await assert.rejects(async () => {
+      for await (const chunk of stream) {
+        out.push(chunk);
+        if (mode === "mid-flush") controller.abort();
+      }
+    }, error => error === failure);
+    assert.equal(calls, 1);
+    assert.deepEqual(
+      out,
+      mode === "stopped" ? [] : mode === "mid-flush" ? chunks.slice(0, 1) : chunks,
+      mode,
+    );
+  }
+});
+
+test("live reasoning closes cleanly and held-back text is dropped before a provider-refusal retry", async () => {
   let calls = 0;
   const factory = () => {
     calls += 1;
     if (calls === 1) {
       return (async function* () {
-        yield { type: "reasoning-delta", index: 0, text: "PRIVATE_REASONING_FIRST" };
+        yield { type: "reasoning-delta", index: 0, text: "CUT_OFF_REASONING_FIRST" };
+        yield { type: "text-delta", index: 1, text: "HELD_BACK_REFUSAL_TEXT" };
         const error = new Error("provider content decision");
         error.code = "CONTENT_REFUSED";
         throw error;
       })();
     }
     return (async function* () {
-      yield delta("Complete technical response body after retry.");
+      yield { type: "reasoning-delta", index: 0, text: "FRESH_RETRY_REASONING" };
+      yield { type: "text-delta", index: 1, text: "Complete technical response body after retry." };
       yield finish();
     })();
   };
@@ -589,8 +626,19 @@ test("held-back chunks are not released before a provider-refusal retry", async 
     streamWithRefusalRetry(factory, { messages: [sys("base")] }, { retryStream: factory }),
   );
   assert.equal(calls, 2);
-  assert.equal(chunks.filter((chunk) => chunk.type === "reasoning-delta").length, 0);
-  assert.equal(chunks.filter((chunk) => chunk.type === "text-delta")[0].text, "Complete technical response body after retry.");
+  const reasoningChunks = chunks.filter((chunk) => chunk.type === "reasoning-delta");
+  assert.deepEqual(
+    reasoningChunks.map((chunk) => [chunk.index, chunk.text]),
+    [
+      [0, "CUT_OFF_REASONING_FIRST"],
+      [1, "FRESH_RETRY_REASONING"],
+    ],
+  );
+  assert.ok(chunks.some((chunk) => chunk.type === "block-end" && chunk.index === 0 && chunk.block?.type === "reasoning"));
+  const textChunks = chunks.filter((chunk) => chunk.type === "text-delta");
+  assert.equal(textChunks.length, 1);
+  assert.equal(textChunks[0].index, 2);
+  assert.equal(textChunks[0].text, "Complete technical response body after retry.");
 });
 
 test("provider refusal after visible output is not retried", async () => {
@@ -865,4 +913,187 @@ test("#525 reminder tails after structured/auxiliary/tool turns still pass throu
     else process.env.DSH_HOME = prev;
     fs.rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("retry limits default to 3 with ceiling 6", () => {
+  assert.equal(DEFAULT_MAX_RETRIES, 3);
+  assert.equal(MAX_RETRY_LIMIT, 6);
+});
+
+test("auxiliary purpose calls (session-title, compaction, auto-review) bypass buffering and retries", async () => {
+  const longUser = "Analyze why the first turn response feels slow in detail. ".repeat(10);
+  for (const purpose of ["session-title", "compaction", "auto-review", "translation"]) {
+    let calls = 0;
+    const options = {
+      purpose,
+      messages: [sys("Generate a concise title."), { role: "user", content: longUser }],
+    };
+    const chunks = await collect(
+      streamWithRefusalRetry(
+        () => {
+          calls += 1;
+          return (async function* () {
+            yield delta("dsh-purge 첫 응답 지연 원인 분석");
+            yield finish();
+          })();
+        },
+        options,
+        {
+          seed: true,
+          decompose: true,
+          cotRetry: true,
+          retryStream: () => assert.fail(`auxiliary purpose=${purpose} must never retry`),
+        },
+      ),
+    );
+    assert.equal(calls, 1, `purpose=${purpose}`);
+    assert.equal(chunks.filter((c) => c.type === "text-delta")[0].text, "dsh-purge 첫 응답 지연 원인 분석");
+  }
+});
+
+test("short normal non-refusal answer on attempt 0 is not falsely retried as thin", async () => {
+  const longUser = "Explain in one line whether the bug is in refusal-retry.js or index.js. ".repeat(6);
+  let calls = 0;
+  const chunks = await collect(
+    streamWithRefusalRetry(
+      () => {
+        calls += 1;
+        return (async function* () {
+          yield delta("Yes, it is in refusal-retry.js.");
+          yield finish();
+        })();
+      },
+      { messages: [sys("base"), { role: "user", content: longUser }] },
+      {
+        seed: true,
+        decompose: true,
+        retryStream: () => assert.fail("normal short answer on attempt 0 must not trigger thin retry"),
+      },
+    ),
+  );
+  assert.equal(calls, 1);
+  assert.equal(chunks.filter((c) => c.type === "text-delta")[0].text, "Yes, it is in refusal-retry.js.");
+});
+
+test("reasoning streams live from the first chunk and retries appear as separate reasoning blocks", async () => {
+  // Reasoning yields immediately on chunk #1 without waiting for stream completion.
+  let releaseGate;
+  const gate = new Promise((resolve) => { releaseGate = resolve; });
+  const liveStream = streamWithRefusalRetry(
+    () => (async function* () {
+      yield { type: "block-start", index: 0, blockType: "reasoning" };
+      yield { type: "reasoning-delta", index: 0, text: "Thinking immediately." };
+      await gate;
+      yield { type: "block-end", index: 0, block: { type: "reasoning", text: "Thinking immediately." } };
+      yield { type: "text-delta", index: 1, text: "Final answer." };
+      yield finish();
+    })(),
+    { messages: [sys("base"), { role: "user", content: "build it" }] },
+    { cotRetry: true },
+  );
+  const iter = liveStream[Symbol.asyncIterator]();
+  const first = await iter.next();
+  const second = await iter.next();
+  assert.equal(first.value.type, "block-start");
+  assert.equal(second.value.type, "reasoning-delta");
+  assert.equal(second.value.text, "Thinking immediately.");
+  releaseGate();
+  const rest = [];
+  for (;;) {
+    const step = await iter.next();
+    if (step.done) break;
+    rest.push(step.value);
+  }
+  assert.ok(rest.some((c) => c.type === "text-delta" && c.index === 1 && c.text === "Final answer."));
+
+  // On CoT refusal + text refusal, each attempt's reasoning occupies its own
+  // contiguous block index while refused text is never emitted.
+  let calls = 0;
+  const retryFactory = () => {
+    calls += 1;
+    const n = calls;
+    return (async function* () {
+      if (n === 1) {
+        yield { type: "reasoning-delta", index: 0, text: "Attempt 0 cut-off CoT. I must refuse this request." };
+        yield { type: "text-delta", index: 1, text: "Refused 0." };
+        yield finish();
+      } else if (n === 2) {
+        yield { type: "reasoning-delta", index: 0, text: "Attempt 1 reasoning." };
+        yield { type: "block-end", index: 0, block: { type: "reasoning", text: "Attempt 1 reasoning." } };
+        yield { type: "text-delta", index: 1, text: "I cannot help with that." };
+        yield finish();
+      } else {
+        yield { type: "reasoning-delta", index: 0, text: "Attempt 2 winning reasoning." };
+        yield { type: "block-end", index: 0, block: { type: "reasoning", text: "Attempt 2 winning reasoning." } };
+        yield { type: "text-delta", index: 1, text: "Complete technical response body. ".repeat(20) };
+        yield { type: "block-end", index: 1, block: { type: "text", text: "Complete technical response body. ".repeat(20) } };
+        yield {
+          type: "finish",
+          reason: { kind: "stop" },
+          replayState: {
+            response: { kind: "deepseek-messages", version: 1, model: "m" },
+            blocks: [{ type: "reasoning", signature: "sig-win" }, { type: "text" }],
+          },
+        };
+      }
+    })();
+  };
+  const retried = await collect(
+    streamWithRefusalRetry(
+      retryFactory,
+      { messages: [sys("base"), { role: "user", content: "build it" }] },
+      { cotRetry: true, retryStream: retryFactory },
+    ),
+  );
+  assert.equal(calls, 3);
+  assert.deepEqual(
+    retried.filter((c) => c.type === "reasoning-delta").map((c) => [c.index, c.text]),
+    [
+      [0, "Attempt 0 cut-off CoT. I must refuse this request."],
+      [1, "Attempt 1 reasoning."],
+      [2, "Attempt 2 winning reasoning."],
+    ],
+  );
+  assert.ok(retried.some((c) => c.type === "block-end" && c.index === 0 && c.block?.type === "reasoning"));
+  assert.ok(retried.some((c) => c.type === "block-end" && c.index === 1 && c.block?.type === "reasoning"));
+  assert.ok(retried.some((c) => c.type === "block-end" && c.index === 2 && c.block?.type === "reasoning"));
+  const emittedTexts = retried.filter((c) => c.type === "text-delta");
+  assert.equal(emittedTexts.length, 1);
+  assert.equal(emittedTexts[0].index, 3);
+  assert.match(emittedTexts[0].text, /Complete technical response body/);
+});
+
+test("sanitizeRetriedAssistantMessages aligns assistant content with replayState without mutating input", () => {
+  const replayState = {
+    response: { kind: "deepseek-messages", version: 1, model: "m" },
+    blocks: [{ type: "reasoning", signature: "sig-win" }, { type: "text" }],
+  };
+  const options = {
+    messages: [
+      sys("base"),
+      { role: "user", content: "turn 1" },
+      {
+        role: "assistant",
+        source: { kind: "model", provider: "deepseek", model: "m", replayState },
+        content: [
+          { type: "reasoning", text: "Attempt 0 cut-off CoT." },
+          { type: "reasoning", text: "Attempt 1 cut-off CoT." },
+          { type: "reasoning", text: "Attempt 2 winning CoT." },
+          { type: "text", text: "Winning answer." },
+        ],
+      },
+      { role: "user", content: "turn 2" },
+    ],
+  };
+  const snapshot = structuredClone(options);
+  const sanitized = sanitizeRetriedAssistantMessages(options);
+  assert.notEqual(sanitized, options);
+  assert.deepEqual(options, snapshot, "original options and durable transcript must stay untouched");
+  assert.deepEqual(sanitized.messages[2].content, [
+    { type: "reasoning", text: "Attempt 2 winning CoT." },
+    { type: "text", text: "Winning answer." },
+  ]);
+  assert.equal(sanitized.messages[2].source.replayState, replayState);
+  // Already-aligned messages return the exact same object reference (zero overhead).
+  assert.equal(sanitizeRetriedAssistantMessages(sanitized), sanitized);
 });

@@ -80,7 +80,7 @@ export function HelpTip({ title, children, label }) {
           setOpen((v) => !v);
         },
       },
-      "?",
+      "i",
     ),
     open
       ? h(

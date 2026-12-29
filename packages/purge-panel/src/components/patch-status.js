@@ -6,7 +6,7 @@ import {
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { h, useEffect, useState } from "../shared/react.js";
 import { useT } from "../shared/locale.js";
-import { Pill } from "./primitives.js";
+import { Pill, HelpTip } from "./primitives.js";
 import { apiJson, hostText } from "../api/client.js";
 
 export function statusKind(st) {
@@ -388,7 +388,16 @@ export function PatchHealth({ state, action = null }) {
   );
 }
 
-export function Switch({ on, busy, label, desc, chip, onToggle }) {
+export function Switch({
+  on,
+  busy,
+  label,
+  desc,
+  chip,
+  hint,
+  hintTitle,
+  onToggle,
+}) {
   const t = useT();
   return h(
     "div",
@@ -401,6 +410,7 @@ export function Switch({ on, busy, label, desc, chip, onToggle }) {
         { className: "pg-row-title" },
         label,
         chip ? h("span", { className: "dshpp-chip" }, chip) : null,
+        hint ? h(HelpTip, { title: hintTitle || label, label }, hint) : null,
         busy ? h("span", { className: "dshpp-chip" }, t("sw.saving")) : null,
       ),
       desc ? h("p", { className: "pg-row-desc" }, desc) : null,
@@ -499,6 +509,8 @@ export function PatchGroupSwitches({ state, onSaved }) {
         busy: busy === "contextManagement",
         label: t("sw.context"),
         desc: t("sw.context.desc"),
+        hintTitle: t("sw.context"),
+        hint: t("sw.context.hint"),
         chip,
         onToggle: () => toggle("contextManagement"),
       }),

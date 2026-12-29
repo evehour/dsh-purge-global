@@ -940,7 +940,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   border: 1px solid var(--p-card-edge);
   border-radius: var(--p-radius-card);
   background: var(--p-surface);
-  overflow: hidden;
+  overflow: visible;
 }
 .purge .pg-list > * + * {
   position: relative;
@@ -1569,7 +1569,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   overflow-x: auto;
 }
 
-/* Inline HelpTip (used only for per-layer dynamic backend notes) */
+/* Inline HelpTip (info badge for option notes and per-layer backend notes) */
 .purge .dshpp-help {
   position: relative;
   display: inline-flex;
@@ -1579,16 +1579,22 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   appearance: none;
   display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   padding: 0;
   border: 1px solid var(--p-border);
   border-radius: 50%;
   background: transparent;
   color: var(--p-fg-3);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  font-style: normal;
   line-height: 1;
   cursor: help;
+  transition:
+    border-color var(--p-ease),
+    color var(--p-ease),
+    background var(--p-ease);
 }
 .purge .dshpp-help-btn:hover,
 .purge .dshpp-help-btn[aria-expanded="true"] {

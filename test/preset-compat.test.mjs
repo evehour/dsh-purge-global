@@ -6,6 +6,7 @@ import path from "node:path";
 import { bundledPresetDir } from "../lib/presets.js";
 import { readPresetDefinition } from "../lib/redteam/preset-composition.js";
 import {
+  adaptWorkflowRows,
   migratePresetDefinition,
   backupPresetMigration,
   registerPresetDefinitions,
@@ -286,6 +287,54 @@ test("a host that stops providing list_agents keeps the legacy row visible", asy
   const legacy = { id: "tool-subagent-list-agents", name: name + "/list-agents", disabled: false };
   const before = { plugins: [{ name: "group", group: true, config: [main, legacy] }] };
   assert.deepEqual(adaptListAgents(before, path.join(root, "package.json")), before);
+});
+
+test("dangling optional workflow links are skipped without touching the profile (#667)", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "preset-dangling-link-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const host = path.join(root, "host", "node_modules", "@deepseek-ai", "dsh-base");
+  fs.mkdirSync(host, { recursive: true });
+  fs.writeFileSync(path.join(host, "package.json"), JSON.stringify({
+    name: "@deepseek-ai/dsh-base",
+    main: "index.js",
+    dependencies: { "@deepseek-ai/dsh-agent-preset-registry": "1" },
+  }));
+  fs.writeFileSync(path.join(host, "index.js"), "");
+  const input = {
+    id: "notes",
+    plugins: ["workflow-ptc", "tool-workflow", "tool-ralph"].map(id => ({ id, name: "@deepseek-ai/dsh-" + id })),
+  };
+  const copy = structuredClone(input);
+  const profileOf = name => ({
+    dir: path.join(root, name, "profiles", "web"),
+    installAnchor: path.join(root, "host", "package.json"),
+  });
+  const a = profileOf("a");
+  const b = profileOf("b");
+  const link = (profile, row, target) => {
+    const file = path.join(profile.dir, "..", "node_modules", row.name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.symlinkSync(target, file, process.platform === "win32" ? "junction" : "dir");
+    return file;
+  };
+  const target = path.join(root, "old");
+  fs.mkdirSync(target);
+  const dangling = link(a, input.plugins[1], target);
+  link(a, input.plugins[2], target);
+  fs.rmdirSync(target);
+  const present = path.join(root, "present");
+  fs.mkdirSync(present);
+  fs.writeFileSync(path.join(present, "index.js"), "");
+  link(b, input.plugins[1], present);
+  const incomplete = path.join(root, "incomplete");
+  fs.mkdirSync(incomplete);
+  link(b, input.plugins[2], incomplete);
+  const warnings = [];
+  assert.deepEqual(adaptWorkflowRows(input, a, msg => warnings.push(msg)).plugins.map(r => r.disabled), [true, true, true]);
+  assert.match(warnings[0], /tool-workflow.*링크/);
+  assert.deepEqual(adaptWorkflowRows(input, b).plugins.filter(r => !r.disabled), input.plugins.slice(1));
+  assert.ok(fs.lstatSync(dangling).isSymbolicLink());
+  assert.deepEqual(input, copy);
 });
 
 test("a preset that mounts its own tools row gets one native executor in that scope", async t => {

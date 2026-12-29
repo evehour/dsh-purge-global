@@ -296,7 +296,9 @@ const visible = (tree) => textOf(tree.toJSON());
     "compaction guard renders directly without a collapsible details wrapper",
   );
   assert.equal(
-    page.root.findAllByProps({ className: "pg-option-group" }).length,
+    page.root
+      .findAllByProps({ className: "pg-option-group" })
+      .filter((node) => textOf(node).includes("압축 자동 대체")).length,
     1,
     "compaction guard groups parent and dependent sub-option together",
   );

@@ -1,3 +1,13 @@
+# 1.9.18
+
+Live reasoning streaming, refusal-retry opt-in controls, session-title privacy switch, and Desktop CLI repair fixes for **dsh-purge Global**.
+
+- Stream reasoning (`reasoning-delta`) live from the first chunk with zero hiding, rendering retried attempts as separate `Thinking` blocks while stripping abandoned reasoning blocks before subsequent turns so `replayState` signatures and multi-turn context stay clean.
+- Defaulted **Automatic refusal retry** (`Experimental`) to **OFF** (with upgrade auto-off migration), added an ON/OFF switch with **Max retry attempts** (`1–6`, default `3`), and restored inline `i` info tooltips on **Automatic refusal retry** and **Context management**.
+- Excluded all auxiliary `options.purpose` calls (`session-title`, `compaction`, `auto-review`, `translation`, etc.) from refusal-retry interception, restricted thin-output retries to `attempt > 0`, and added **Disable automatic LLM titles** (`disableSessionTitleLlm`) to block background title LLM calls locally.
+- Fixed Desktop post-update `not_official` apply failures (`resourcesDir` fallback + `not_applicable` for verified shells without `runtime/cli`) and ported upstream `v1.9.7` fixes for dangling workflow links (`#667`) and abort-aware interrupted stream flushing (`#668`).
+- Package: `dsh-purge-community-1.9.18.tgz`.
+
 # 1.9.17
 
 Default prompt refusal-rate reduction and instruction compliance improvement release for **dsh-purge Global**.

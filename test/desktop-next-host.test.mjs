@@ -436,3 +436,25 @@ test("only positively identified community shells skip the official Desktop oper
     assert.equal((await core.patchDrift(base,shared,{surface:"desktop",dshHome:TMP})).checked,2);
   }
 });
+
+test("CLI repair: verified bundled-cli/community shells without runtime/cli return notApplicable, and explicit resourcesDir repairs official installs even when exe is node", () => {
+  const community = withKernelPackage(makeNextInstall(path.join(TMP, "community-no-cli"), { name: "dsh-desktop", withAiBase: true, main: "./lib/main.js" }));
+  const verdict = repairOfficialCliAfterUnpack(community.exe);
+  assert.equal(verdict.ok, false);
+  assert.equal(verdict.notApplicable, true);
+  assert.equal(verdict.reason, "community_shell_has_no_runtime_cli");
+  assert.equal(cliRepairBlocksApply({ handoff: { exe: community.exe }, sealed: true, cliRepair: verdict }), false);
+
+  // Official bundled-host install when exe fell back to a nested node.exe path,
+  // while caller supplies the verified handoff archive's resourcesDir.
+  const official = makeOfficialInstall(path.join(TMP, "official-node-fallback"));
+  write(path.join(official.resources, "runtime", "primary-runtime", "dependencies", "pnpm", "bin", "pnpm.mjs"), "");
+  const nestedNode = write(path.join(official.resources, "runtime", "node", "bin", "node.exe"), "");
+  const withoutHint = repairOfficialCliAfterUnpack(nestedNode);
+  assert.equal(withoutHint.ok, false);
+  assert.equal(withoutHint.reason, "not_official");
+  const withHint = repairOfficialCliAfterUnpack(nestedNode, { resourcesDir: official.resources });
+  assert.notEqual(withHint.reason, "not_official");
+  assert.equal(norm(withHint.resources), norm(official.resources));
+  assert.ok(withHint.symlink);
+});

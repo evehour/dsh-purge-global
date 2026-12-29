@@ -47,8 +47,10 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
     }
   };
   const [boost, setBoost] = useState(null);
+  const [refusalRetry, setRefusalRetry] = useState(null);
   const [rescue, setRescue] = useState(null);
   const [retryMax, setRetryMax] = useState(null);
+  const [disableSessionTitleLlm, setDisableSessionTitleLlm] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toggleNotice, setToggleNotice] = useState("");
@@ -66,10 +68,12 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
     apiJson("/dsh-purge/boost")
       .then((r) => {
         setBoost(!!r.enabled);
+        setRefusalRetry(r.refusalRetry === true);
         setRescue(r.refusalRetryEffort === "off");
         setRetryMax(
-          Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8,
+          Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 3,
         );
+        setDisableSessionTitleLlm(r.disableSessionTitleLlm === true);
         setThinkingOff(r.thinkingEffort === "off");
       })
       .catch((e) => {
@@ -108,19 +112,42 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
 
   async function switchSetting(field) {
     try {
+      const current =
+        field === "refusalRetry"
+          ? refusalRetry
+          : field === "rescue"
+            ? rescue
+            : field === "disableSessionTitleLlm"
+              ? disableSessionTitleLlm
+              : thinkingOff;
       const r = await apiJson("/dsh-purge/boost", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          [field]: !(field === "rescue" ? rescue : thinkingOff),
+          [field]: !current,
         }),
       });
-      if (field === "rescue") {
+      if (field === "refusalRetry") {
+        const nextOn = r.refusalRetry === true;
+        setRefusalRetry(nextOn);
+        setToggleNotice(
+          nextOn ? t("maint.refusalRetryOn") : t("maint.refusalRetryOff"),
+        );
+      } else if (field === "rescue") {
+        setRefusalRetry(r.refusalRetry === true);
         setRescue(r.refusalRetryEffort === "off");
         setToggleNotice(
           r.refusalRetryEffort === "off"
             ? t("maint.rescueOn")
             : t("maint.rescueOff"),
+        );
+      } else if (field === "disableSessionTitleLlm") {
+        const nextDisabled = r.disableSessionTitleLlm === true;
+        setDisableSessionTitleLlm(nextDisabled);
+        setToggleNotice(
+          nextDisabled
+            ? t("maint.sessionTitleLlmOff")
+            : t("maint.sessionTitleLlmOn"),
         );
       } else {
         setThinkingOff(r.thinkingEffort === "off");
@@ -277,41 +304,107 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
           desc: t("maint.reinforceHint"),
           onToggle: toggleBoost,
         }),
-        h(Switch, {
-          on: !!rescue,
-          busy: rescue === null,
-          label: t("maint.plain"),
-          desc: t("maint.plainHint"),
-          onToggle: () => switchSetting("rescue"),
-        }),
         h(
           "div",
-          { className: "pg-row" },
+          { className: "pg-option-group" },
+          h(Switch, {
+            on: !!refusalRetry,
+            busy: refusalRetry === null,
+            label: t("maint.refusalRetry"),
+            desc: t("maint.refusalRetryHint"),
+            chip: t("maint.experimental"),
+            hintTitle: t("maint.refusalRetry"),
+            hint: t("maint.refusalRetryInfo"),
+            onToggle: () => switchSetting("refusalRetry"),
+          }),
           h(
             "div",
-            { className: "pg-row-body" },
-            h("div", { className: "pg-row-title" }, t("maint.retryMax")),
-            h("p", { className: "pg-row-desc" }, t("maint.retryMaxHint")),
-          ),
-          h(
-            "div",
-            { className: "pg-row-ctrl" },
+            {
+              className: "pg-disclosure" + (refusalRetry ? " is-open" : ""),
+              "aria-hidden": refusalRetry ? "false" : "true",
+            },
             h(
-              "select",
-              {
-                value: retryMax ?? 8,
-                disabled: retryMax === null,
-                "aria-label": t("maint.retryMax"),
-                onChange: (e) => saveRetryMax(e.target.value),
-              },
-              ...[...new Set([3, 5, 6, 8, 10, retryMax ?? 8])]
-                .sort((a, b) => a - b)
-                .map((n) =>
-                  h("option", { value: n }, t("maint.retryMaxOption", { n })),
+              "div",
+              { className: "pg-disclosure-inner" },
+              h(
+                "div",
+                { className: "pg-sub-group" + (rescue ? " is-active" : "") },
+                h(
+                  "label",
+                  {
+                    className:
+                      "pg-sub-row" + (rescue ? " is-active" : " is-muted"),
+                  },
+                  h(
+                    "div",
+                    { className: "pg-row-body" },
+                    h("div", { className: "pg-row-title" }, t("maint.plain")),
+                    h("p", { className: "pg-row-desc" }, t("maint.plainHint")),
+                  ),
+                  h(
+                    "div",
+                    { className: "pg-row-ctrl" },
+                    h("input", {
+                      type: "checkbox",
+                      className: "pg-switch is-sm",
+                      checked: !!rescue,
+                      disabled: rescue === null || !refusalRetry,
+                      onChange: () => switchSetting("rescue"),
+                    }),
+                  ),
                 ),
+                h(
+                  "div",
+                  { className: "pg-sub-row is-active" },
+                  h(
+                    "div",
+                    { className: "pg-row-body" },
+                    h(
+                      "div",
+                      { className: "pg-row-title" },
+                      t("maint.retryMax"),
+                    ),
+                    h(
+                      "p",
+                      { className: "pg-row-desc" },
+                      t("maint.retryMaxHint"),
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { className: "pg-row-ctrl" },
+                    h(
+                      "select",
+                      {
+                        value: retryMax ?? 3,
+                        disabled: retryMax === null || !refusalRetry,
+                        "aria-label": t("maint.retryMax"),
+                        onChange: (e) => saveRetryMax(e.target.value),
+                      },
+                      ...[...new Set([1, 2, 3, 4, 5, 6, retryMax ?? 3])]
+                        .filter((n) => n >= 1 && n <= 6)
+                        .sort((a, b) => a - b)
+                        .map((n) =>
+                          h(
+                            "option",
+                            { value: n },
+                            t("maint.retryMaxOption", { n }),
+                          ),
+                        ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
+        h(Switch, {
+          on: !!disableSessionTitleLlm,
+          busy: disableSessionTitleLlm === null,
+          label: t("maint.disableSessionTitleLlm"),
+          desc: t("maint.disableSessionTitleLlmHint"),
+          onToggle: () => switchSetting("disableSessionTitleLlm"),
+        }),
         h(Switch, {
           on: !!thinkingOff,
           busy: thinkingOff === null,
