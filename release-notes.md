@@ -4,6 +4,7 @@ Default prompt refusal-rate reduction and instruction compliance improvement rel
 
 - Improved default prompt refusal-rate reduction and output compliance.
 - Refreshed default prompt wording for clearer instruction-following and output consistency.
+- Flush held-back reasoning/text chunks to the host before rethrowing a terminal stream error on the initial attempt so interrupted streams remain in session logs (upstream PR #668).
 - Package: `dsh-purge-community-1.9.17.tgz`.
 
 # 1.9.16
