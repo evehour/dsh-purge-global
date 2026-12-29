@@ -12,6 +12,7 @@ const load=name=>import(pathToFileURL(path.join(base,name,'lib/index.js')));
 const {Context}=await load('cordis');
 const {SystemPrompt,renderPrompt}=await load('dsh-system-prompt');
 const {registerPromptSections,installIdentityOverride}=await import('../../lib/index.js');
+const {isPurgeSection}=await import('../../lib/preset-injection.js');
 const native=new Context();
 const scoped=new Context();
 const cfg={enabled:true, presetMode:'exclude',excludePresets:['excluded'],capabilityProtocol:false};
@@ -46,7 +47,8 @@ try {
       assert.ok(JSON.stringify(actual.systemUpdates(false)).includes(sentinel));
     } else {
       assert.equal(renderPrompt(actual),renderPrompt(baseline));
-      assert.deepEqual(actual.sections,baseline.sections);
+      assert.deepEqual(actual.sections.filter(s=>!isPurgeSection(s)),baseline.sections);
+      assert.ok(actual.sections.filter(isPurgeSection).every(s=>s.text===''&&s.interpolate===false));
       const updates=a=>a.systemUpdates(false).map(({message,...entry})=>({...entry,message:{...message,id:undefined}}));
       assert.deepEqual(updates(actual),updates(baseline));
     }
