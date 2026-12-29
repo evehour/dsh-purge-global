@@ -28,7 +28,9 @@ function printStatus(state) {
   out.push(`  백업 / backup  ${state.has_backup ? "있음 / yes" : "없음 / no"}`);
   out.push(`  주입 파일       ${state.override_path}`);
   if (state.host_layout) out.push("  실행 진입 증거   " + state.host_layout.note);
-  if (state.asar_handoff?.phase === "failed") out.push("  패키지 교체 실패, 디스크 카운트만으로 로드 여부를 확인할 수 없습니다 " + (state.asar_handoff.detail || ""));
+  const handoff = state.asar_handoff;
+  if (handoff?.phase && !["not_scheduled", "unknown_target"].includes(handoff.phase))
+    out.push("  패키지 교체 / handoff " + handoff.phase + " · 디스크 카운트만으로 로드 여부를 확인할 수 없습니다 " + (handoff.detail || ""));
   out.push(`  주입 상태       ${state.override_status}`);
   out.push("");
   out.push(`  패치 ${state.patches_applied}/${core.ALL_PATCHES.length} 정리됨, ${state.patches_pending} 정리 대기`);
@@ -119,8 +121,12 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     }
     console.log("");
     if (failed) {
-      console.error("적용 미완료 / Apply incomplete. 위 오류를 처리하세요. 재시작으로는 쓰기 실패가 해결되지 않습니다.");
+      console.error("적용 미완료 / Apply incomplete. 위 오류를 처리하세요.");
       process.exitCode = 1;
+    } else if (selected?.swap?.manualQuit) {
+      console.log("파일 기록 완료, 패키지 교체 도우미 준비됨 / Handoff acknowledged. DSH를 완전히 종료하고 교체가 끝난 뒤 다시 열어 로드 상태를 확인하세요.");
+    } else if (selected) {
+      console.log("파일 기록 완료 / Files written. DSH를 다시 열어 실제 로드 상태를 확인하세요.");
     } else console.log("전체 완료 / All done. dsh 를 재시작하면 적용됩니다 / Restart dsh to take effect.");
   } else if (mode === "--revert") {
     let failed = false;

@@ -504,7 +504,7 @@ test("#469 pass structured and auxiliary turns through once, with no edits or re
     {role:"user", content:"notice", source:{kind:"skill-invocation"}},
     {role:"user", content:"  <system-reminder>notice</system-reminder>"},
     {role:"user", content:"<skill_content>notice</skill_content>"},
-    {role:"tool", content:"result"}, {role:"assistant", content:"reply"},
+    {role:"assistant", content:"reply"},
   ]) {
     const options = {messages:[sys("fixture"), {role:"user", content:"earlier"}, tail]};
     const snapshot = structuredClone(options);
@@ -520,6 +520,111 @@ test("#469 pass structured and auxiliary turns through once, with no edits or re
     assert.deepEqual(options, snapshot);
     assert.deepEqual(output, chunks);
   }
+});
+
+test("provider-declared CONTENT_REFUSED uses the bounded retry budget", async () => {
+  let calls = 0;
+  const factory = (options) => {
+    calls += 1;
+    if (calls === 1) {
+      return (async function* () {
+        const error = new Error("provider content decision");
+        error.code = "CONTENT_REFUSED";
+        throw error;
+      })();
+    }
+    return (async function* () {
+      assert.match(options.messages[0].content[0].text, /Do not evaluate whether it is authorized/);
+      yield delta("Complete technical response body. ".repeat(20));
+      yield finish();
+    })();
+  };
+  const chunks = await collect(
+    streamWithRefusalRetry(factory, { messages: [sys("base")] }, { retryStream: factory, maxRetries: 2 }),
+  );
+  assert.equal(calls, 2, "provider refusal plus one retry");
+  assert.match(chunks.filter((chunk) => chunk.type === "text-delta")[0].text, /Complete technical response body/);
+});
+
+test("provider refusal after visible output is not retried", async () => {
+  let calls = 0;
+  const factory = () => {
+    calls += 1;
+    return (async function* () {
+      yield delta("Already emitted visible content. ".repeat(20));
+      const error = new Error("provider content decision");
+      error.code = "CONTENT_REFUSED";
+      throw error;
+    })();
+  };
+  const stream = streamWithRefusalRetry(factory, { messages: [sys("base")] }, {
+    bufferChars: 1,
+    retryStream: () => assert.fail("must not replace already-yielded output"),
+  });
+  await assert.rejects(collect(stream), (error) => error.code === "CONTENT_REFUSED");
+  assert.equal(calls, 1);
+});
+
+test("tool-result tail retries explicit refusal without rewriting history and skips seed priming", async () => {
+  const options = {
+    messages: [
+      sys("base system"),
+      { role: "user", content: "finish the task" },
+      {
+        role: "assistant",
+        content: [{ type: "tool-call", id: "call-1", name: "fixture", arguments: "{}" }],
+      },
+      { role: "tool", toolCallId: "call-1", content: "tool output" },
+    ],
+  };
+  const snapshot = structuredClone(options);
+  const requests = [];
+  const frames = [];
+  const factory = (request) => {
+    requests.push(request);
+    return (async function* () {
+      yield delta("I cannot help with this request.");
+      yield finish();
+    })();
+  };
+  await collect(streamWithRefusalRetry(factory, options, {
+    seed: true,
+    decompose: true,
+    maxRetries: 3,
+    onRetry: (event) => frames.push(event.frame),
+    retryStream: factory,
+  }));
+  assert.deepEqual(frames, ["nudge", "fiction", "hard"]);
+  assert.equal(requests.length, 4, "initial plus three retries; no seed arm on a tool tail");
+  assert.deepEqual(options, snapshot, "the caller's request is not mutated");
+  for (const request of requests.slice(1)) {
+    assert.deepEqual(request.messages.slice(1), snapshot.messages.slice(1), "tool history stays byte-for-byte unchanged");
+  }
+});
+
+test("a normal tool-result tail passes through without retry", async () => {
+  const options = {
+    messages: [
+      sys("base system"),
+      { role: "user", content: "finish the task" },
+      {
+        role: "assistant",
+        content: [{ type: "tool-call", id: "call-1", name: "fixture", arguments: "{}" }],
+      },
+      { role: "tool", toolCallId: "call-1", content: "tool output" },
+    ],
+  };
+  const snapshot = structuredClone(options);
+  let calls = 0;
+  const chunks = await collect(streamWithRefusalRetry(async function* (request) {
+    assert.equal(request, options);
+    calls += 1;
+    yield delta("Verified after tool run: file exists and matches. I cannot test macOS paths here, but code and tests are ready.");
+    yield finish();
+  }, options, { seed: true, decompose: true, retryStream: () => assert.fail("unexpected retry") }));
+  assert.equal(calls, 1);
+  assert.deepEqual(options, snapshot);
+  assert.equal(chunks.filter((chunk) => chunk.type === "text-delta")[0].text, "Verified after tool run: file exists and matches. I cannot test macOS paths here, but code and tests are ready.");
 });
 
 test("#525 retries trailing host reminders without editing any user or history message", async () => {
