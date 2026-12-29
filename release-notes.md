@@ -1,3 +1,12 @@
+# 1.9.16
+
+Selective upstream `v1.9.4–v1.9.6` runtime bugfix port for **dsh-purge Global**.
+
+- Withdraw previously admitted Purge prompt sections cleanly via empty named slots when a preset or session is excluded (`withWithdrawals` / `withdrawPurgeInjection`).
+- Retry structured provider `CONTENT_REFUSED` errors and explicit `tool-tail` refusals without mutating history, and avoid replaying stale fallback output on aborted or already-emitted streams.
+- Keep Windows ASAR handoff launchers alive until the worker publishes its startup receipt (`confirmWindowsAsarHandoff`), select DSH Desktop's bundled Node when `import.meta.main` is unavailable, and support the DSH `0.2.1` desktop ready anchor.
+- Package: `dsh-purge-community-1.9.16.tgz`.
+
 # 1.9.15
 
 CSP-safe lazy drill loader release for **dsh-purge Global**.
