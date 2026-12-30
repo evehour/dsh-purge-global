@@ -90,28 +90,38 @@ test("refusal retry rescue is opt-in and invalid values fall back", t => {
   }
 });
 
-test("refusalRetry defaults off (including legacy tuning migration), maxRetries defaults 3 (ceiling 6), disableSessionTitleLlm persists", t => {
+test("refusalRetry defaults on, maxRetries defaults 8 (range 1..10), explicit off persists", t => {
   const { home, file } = fixture(t);
-  // Fresh default: off, maxRetries=3, disableSessionTitleLlm=false
+  // Fresh default: on, maxRetries=8, disableSessionTitleLlm=false
   const fresh = readTuning(home);
-  assert.equal(fresh.refusalRetry, false);
-  assert.equal(fresh.refusalMaxRetries, 3);
+  assert.equal(fresh.refusalRetry, true);
+  assert.equal(fresh.refusalMaxRetries, 8);
   assert.equal(fresh.disableSessionTitleLlm, false);
 
-  // Legacy tuning.json written before v1.9.18 (no refusalRetryOptIn) auto-disables refusalRetry and clamps > 6 to default 3
-  fs.writeFileSync(file, JSON.stringify({ refusalRetry: true, refusalMaxRetries: 8 }));
+  // Legacy tuning.json without the v1.9.18 opt-in marker inherits the new default-on behavior.
+  fs.writeFileSync(file, JSON.stringify({ refusalRetry: false, refusalMaxRetries: 8 }));
   const migrated = readTuning(home);
-  assert.equal(migrated.refusalRetry, false);
-  assert.equal(migrated.refusalMaxRetries, 3);
+  assert.equal(migrated.refusalRetry, true);
+  assert.equal(migrated.refusalMaxRetries, 8);
 
-  // Explicit opt-in via writeTuning persists across reads
-  const enabled = writeTuning({ refusalRetry: true, refusalMaxRetries: 6, disableSessionTitleLlm: true }, home);
+  // Explicit settings via writeTuning persist across reads; 1 and 10 are valid bounds.
+  for (const value of [1, 10]) {
+    const saved = writeTuning({ refusalRetry: true, refusalMaxRetries: value, disableSessionTitleLlm: true }, home);
+    assert.equal(saved.refusalRetry, true);
+    assert.equal(saved.refusalMaxRetries, value);
+    assert.equal(saved.disableSessionTitleLlm, true);
+    assert.equal(readTuning(home).refusalRetry, true);
+    assert.equal(readTuning(home).refusalMaxRetries, value);
+    assert.equal(readTuning(home).disableSessionTitleLlm, true);
+  }
+  for (const value of [0, 11, -1, 1.5, "8"]) {
+    fs.writeFileSync(file, JSON.stringify({ refusalMaxRetries: value }));
+    assert.equal(readTuning(home).refusalMaxRetries, 8, String(value));
+  }
+  fs.writeFileSync(file, JSON.stringify({ refusalRetry: true, refusalMaxRetries: 6, refusalRetryOptIn: true }));
+  const enabled = readTuning(home);
   assert.equal(enabled.refusalRetry, true);
   assert.equal(enabled.refusalMaxRetries, 6);
-  assert.equal(enabled.disableSessionTitleLlm, true);
-  assert.equal(readTuning(home).refusalRetry, true);
-  assert.equal(readTuning(home).refusalMaxRetries, 6);
-  assert.equal(readTuning(home).disableSessionTitleLlm, true);
 
   // Turning back off persists
   const disabled = writeTuning({ refusalRetry: false, disableSessionTitleLlm: false }, home);

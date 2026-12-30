@@ -289,7 +289,7 @@
   "maint.plain": "Repli en texte brut après refus",
   "maint.plainHint": "Optionnel et désactivé par défaut. Les requêtes initiales conservent leur niveau de raisonnement. Seules les nouvelles tentatives après un refus utilisent du texte brut sans outils ni réflexion. Les requêtes avec un historique d'outils conservent leurs paramètres.",
   "maint.retryMax": "Nombre maximal de tentatives",
-  "maint.retryMaxHint": "Après un refus, réessayer jusqu'au nombre choisi. Par défaut 3, maximum 6.",
+  "maint.retryMaxHint": "Après un refus, réessayer jusqu'au nombre choisi. Par défaut 8, de 1 à 10.",
   "maint.retryMaxSaved": "Nombre maximal de tentatives enregistré : {n}.",
   "maint.retryMaxOption": "{n}",
   "maint.disableSessionTitleLlm": "Désactiver les titres automatiques par LLM",

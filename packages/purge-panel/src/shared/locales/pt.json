@@ -289,7 +289,7 @@
   "maint.plain": "Alternativa em texto simples após recusa",
   "maint.plainHint": "Opcional e desativado por padrão. Solicitações iniciais mantêm seu nível de raciocínio. Apenas novas tentativas após recusa usam texto simples sem ferramentas ou raciocínio. Solicitações com histórico de ferramentas mantêm suas configurações.",
   "maint.retryMax": "Máximo de tentativas",
-  "maint.retryMaxHint": "Após uma recusa, tentar novamente até o limite escolhido. Padrão 3, máximo 6.",
+  "maint.retryMaxHint": "Após uma recusa, tentar novamente até o limite escolhido. Padrão 8, selecionável de 1 a 10.",
   "maint.retryMaxSaved": "Máximo de tentativas salvo: {n}.",
   "maint.retryMaxOption": "{n}",
   "maint.disableSessionTitleLlm": "Desativar títulos automáticos por LLM",

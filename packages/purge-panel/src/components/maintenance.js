@@ -71,7 +71,7 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         setRefusalRetry(r.refusalRetry === true);
         setRescue(r.refusalRetryEffort === "off");
         setRetryMax(
-          Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 3,
+          Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8,
         );
         setDisableSessionTitleLlm(r.disableSessionTitleLlm === true);
         setThinkingOff(r.thinkingEffort === "off");
@@ -376,13 +376,13 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
                     h(
                       "select",
                       {
-                        value: retryMax ?? 3,
+                        value: retryMax ?? 8,
                         disabled: retryMax === null || !refusalRetry,
                         "aria-label": t("maint.retryMax"),
                         onChange: (e) => saveRetryMax(e.target.value),
                       },
-                      ...[...new Set([1, 2, 3, 4, 5, 6, retryMax ?? 3])]
-                        .filter((n) => n >= 1 && n <= 6)
+                      ...[...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, retryMax ?? 8])]
+                        .filter((n) => n >= 1 && n <= 10)
                         .sort((a, b) => a - b)
                         .map((n) =>
                           h(

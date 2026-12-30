@@ -915,9 +915,9 @@ test("#525 reminder tails after structured/auxiliary/tool turns still pass throu
   }
 });
 
-test("retry limits default to 3 with ceiling 6", () => {
-  assert.equal(DEFAULT_MAX_RETRIES, 3);
-  assert.equal(MAX_RETRY_LIMIT, 6);
+test("retry limits default to 8 with ceiling 10", () => {
+  assert.equal(DEFAULT_MAX_RETRIES, 8);
+  assert.equal(MAX_RETRY_LIMIT, 10);
 });
 
 test("auxiliary purpose calls (session-title, compaction, auto-review) bypass buffering and retries", async () => {

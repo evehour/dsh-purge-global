@@ -294,7 +294,7 @@
   "maint.plain": "거부 시 일반 텍스트 복구",
   "maint.plainHint": "거부 후 재시도할 때만 추론과 도구를 끄고 텍스트로 응답합니다.",
   "maint.retryMax": "최대 재시도 횟수",
-  "maint.retryMaxHint": "거부가 이어지면 최초 요청 뒤 선택한 횟수까지 다시 시도합니다. 기본 3회, 최대 6회입니다.",
+  "maint.retryMaxHint": "거부가 이어지면 최초 요청 뒤 선택한 횟수까지 다시 시도합니다. 기본 8회, 1~10회 중 선택할 수 있습니다.",
   "maint.retryMaxSaved": "최대 재시도 횟수를 {n}회로 저장했습니다.",
   "maint.retryMaxOption": "{n}회",
   "maint.disableSessionTitleLlm": "자동 제목 생성 끄기",

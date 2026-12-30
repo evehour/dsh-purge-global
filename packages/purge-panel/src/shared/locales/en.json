@@ -294,7 +294,7 @@
   "maint.plain": "Plain-text refusal recovery",
   "maint.plainHint": "Retries a refusal in plain text with thinking and tools off.",
   "maint.retryMax": "Max retry attempts",
-  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 3, maximum 6.",
+  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 8, selectable from 1 to 10.",
   "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
   "maint.retryMaxOption": "{n}",
   "maint.disableSessionTitleLlm": "Disable automatic LLM titles",

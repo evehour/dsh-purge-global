@@ -289,7 +289,7 @@
   "maint.plain": "拒答后回退为纯文本",
   "maint.plainHint": "可选，默认关闭。初始请求保留原有推理强度；仅在拒答后重试时改用无工具、无思考的纯文本模式。已有工具历史记录的请求保持原设置。",
   "maint.retryMax": "最大重试次数",
-  "maint.retryMaxHint": "拒答后在首次请求之外最多重试所选次数。默认 3 次，最多 6 次。",
+  "maint.retryMaxHint": "拒答后在首次请求之外最多重试所选次数。默认 8 次，可选 1～10 次。",
   "maint.retryMaxSaved": "已将最大重试次数保存为 {n} 次。",
   "maint.retryMaxOption": "{n} 次",
   "maint.disableSessionTitleLlm": "关闭自动 LLM 标题生成",

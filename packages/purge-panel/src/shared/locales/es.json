@@ -289,7 +289,7 @@
   "maint.plain": "Alternativa de texto plano tras rechazo",
   "maint.plainHint": "Opcional y desactivado por defecto. Las solicitudes iniciales conservan su nivel de razonamiento. Solo los reintentos tras un rechazo usan texto plano sin herramientas ni razonamiento. Las solicitudes con historial de herramientas conservan su configuración.",
   "maint.retryMax": "Máximo de reintentos",
-  "maint.retryMaxHint": "Tras un rechazo, reintentar hasta el número seleccionado. Predeterminado 3, máximo 6.",
+  "maint.retryMaxHint": "Tras un rechazo, reintentar hasta el número seleccionado. Predeterminado 8, seleccionable de 1 a 10.",
   "maint.retryMaxSaved": "Máximo de reintentos guardado: {n}.",
   "maint.retryMaxOption": "{n}",
   "maint.disableSessionTitleLlm": "Desactivar títulos automáticos por LLM",

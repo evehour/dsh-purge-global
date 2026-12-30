@@ -289,7 +289,7 @@
   "maint.plain": "Klartext-Fallback nach Ablehnung",
   "maint.plainHint": "Optional und standardmäßig aus. Erste Anfragen behalten ihre Reasoning-Stufe bei. Nur Wiederholungsversuche nach einer Ablehnung nutzen Klartext ohne Tools oder Thinking. Anfragen mit vorhandener Tool-Historie behalten ihre Einstellungen.",
   "maint.retryMax": "Maximale Wiederholungen",
-  "maint.retryMaxHint": "Nach einer Ablehnung bis zur gewählten Anzahl wiederholen. Standard 3, maximal 6.",
+  "maint.retryMaxHint": "Nach einer Ablehnung bis zur gewählten Anzahl wiederholen. Standard 8, wählbar von 1 bis 10.",
   "maint.retryMaxSaved": "Maximale Wiederholungen gespeichert: {n}.",
   "maint.retryMaxOption": "{n}",
   "maint.disableSessionTitleLlm": "Automatische LLM-Titel deaktivieren",

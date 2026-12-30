@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { installPreset, presetStatus } from "../lib/presets.js";
 import { readBoost, writeBoost } from "../lib/boost.js";
 import { readThinkingEffort, readTuning, writeThinkingEffort, writeTuning } from "../lib/tuning.js";
+import { MAX_RETRY_LIMIT } from "../lib/refusal-retry.js";
 import { createProbe, readProbe } from "../lib/probe.js";
 const rawArgs = process.argv.slice(2);
 // 원본 CLI 의 모든 동작(apply/revert/uninstall/edit/status)은 그대로 둔다.
@@ -165,6 +166,18 @@ if (LEGACY[op]) {
         const t = readTuning(home);
         result = { ok: true, refusalRetry: t.refusalRetry === true, refusalRetryEffort: t.refusalRetryEffort || "inherit", hint: "purge-community retry rescue on|off(응답 거부 후에만 일반 텍스트로 재시도; 첫 요청 수준은 변경되지 않음)" };
       }
+    } else if (sub === "max") {
+      if (argument2 !== undefined) {
+        const value = Number(argument2);
+        if (!Number.isInteger(value) || value < 1 || value > MAX_RETRY_LIMIT) {
+          throw Error(`최대 재시도 횟수는 1~${MAX_RETRY_LIMIT} 사이의 정수여야 합니다`);
+        }
+        const next = writeTuning({ refusalMaxRetries: value }, home);
+        result = { ok: true, refusalRetry: next.refusalRetry === true, refusalMaxRetries: next.refusalMaxRetries, restart_required: false, effective: "next-turn" };
+      } else {
+        const t = readTuning(home);
+        result = { ok: true, refusalRetry: t.refusalRetry === true, refusalMaxRetries: t.refusalMaxRetries, hint: `purge-community retry max 1..${MAX_RETRY_LIMIT}` };
+      }
     } else {
       const tuning = readTuning(home);
       result = {
@@ -172,7 +185,8 @@ if (LEGACY[op]) {
         refusalRetry: tuning.refusalRetry === true,
         refusalDecompose: tuning.refusalDecompose !== false,
         refusalRetryEffort: tuning.refusalRetryEffort || "inherit",
-        hint: "purge-community retry on|off | retry decompose on|off | retry rescue on|off",
+        refusalMaxRetries: tuning.refusalMaxRetries,
+        hint: `purge-community retry on|off | retry decompose on|off | retry rescue on|off | retry max 1..${MAX_RETRY_LIMIT}`,
       };
     }
   } else if (op === "thinking") {
