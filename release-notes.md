@@ -1,3 +1,13 @@
+# 1.9.21
+
+Updated default prompt, DSH `0.4.1-alpha.1` support, skill companion preservation, Windows window-visibility fix, and modernized first-run language modal for **dsh-purge Global**.
+
+- Refined the bundled default prompt for improved instruction compliance.
+- Verified **DSH Desktop `0.4.1-alpha.1`** (signed sidecars, Windows runtime digest, `0.4.1` session mode isolation, and desktop component checks; upstream `#696`).
+- Preserved skill companion files on save/import (upstream `#703`) and preserved explicit `windowsHide: false` on Windows (upstream `#707`).
+- Modernized the first-run language picker to follow DSH light/dark themes with rounded controls and live preview; fixed localized README market index URLs.
+- Package: `dsh-purge-community-1.9.21.tgz`.
+
 # 1.9.20
 
 Updated default prompt, Desktop restart fix, retry-count default migration, and accurate retried `tok/s` accounting for **dsh-purge Global**.
