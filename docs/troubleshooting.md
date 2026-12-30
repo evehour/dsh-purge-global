@@ -93,7 +93,7 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 ## 9. Refusal Retry and Empty Responses
 
 - **Reasoning-only empty stop (1.7.26+)**: converted to `EMPTY_RESPONSE` so host retry policies apply.
-- **Refusal retry (`refusalRetry`)**: controlled via `purge-community retry on|off` (default `on`); `purge-community retry max 1..10` selects the attempt count (default `8`). An explicit `off` is preserved across upgrades.
+- **Refusal retry (`refusalRetry`)**: controlled via `purge-community retry on|off` (default `on`); `retry max 1..10` sets the attempt count (default `8`).
 - **Optional thinking rescue**: `purge-community retry rescue on` (default `off`) switches thinking off only during plain-text refusal retries without tool history.
 - Audit events: `purge-community audit --limit 20` (`refusal_retry`, `refusal_retry_outcome`, `refusal_retry_skipped`).
 

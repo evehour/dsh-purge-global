@@ -1,10 +1,10 @@
 # 1.9.19
 
-High-success default prompt restoration and automatic refusal recovery for **dsh-purge Global**.
+Default prompt restoration and refusal-retry defaults for **dsh-purge Global**.
 
-- Restored the 22,970-character prompt baseline shared by `v1.9.15` and `v1.9.16` as the sealed global default.
-- Enabled **Automatic refusal retry** by default. An explicit user opt-out remains authoritative across upgrades.
-- Changed **Max retry attempts** to a selectable **1–10** range with a new default of **8** after the initial request.
+- Restored the default prompt baseline from `v1.9.16`.
+- Enabled **Automatic refusal retry** by default; explicit opt-outs are preserved.
+- Changed **Max retry attempts** to **1–10**, default **8**.
 - Package: `dsh-purge-community-1.9.19.tgz`.
 
 # 1.9.18
