@@ -341,6 +341,7 @@
   "maint.check": "Проверить обновления сообщества",
   "maint.noHistory": "Нет недавних действий",
   "maint.history": "Недавние действия",
+  "maint.versions": "История версий",
   "maint.releases": "Примечания к релизам",
   "maint.chooseRelease": "Выберите релиз сообщества",
   "maint.installSelected": "Установить выбранную версию",

@@ -346,6 +346,7 @@
   "maint.check": "Check for community updates",
   "maint.noHistory": "No recent activity",
   "maint.history": "Recent activity",
+  "maint.versions": "Version history",
   "maint.releases": "Release notes",
   "maint.chooseRelease": "Choose a community release",
   "maint.installSelected": "Install selected version",

@@ -14,7 +14,7 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Current version **1.9.19** · supports **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Compatibility](docs/compatibility.md)
+Current version **1.9.19** · supports **DSH Desktop 0.4.0-rc.2 ~ 0.2.1-rc.1** · [Compatibility](docs/compatibility.md)
 
 After transitioning from the earlier Korean-edition fork (`dsh-purge-kr`) to a single English default prompt, **dsh-purge Global** now offers full multilingual support. It is maintained as an independent fork expanding language coverage while preserving the attribution, copyright, and MIT licenses of the original project ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) and upstream community fork ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
@@ -132,7 +132,7 @@ Two separate preferences (check / install), default check-only every six hours. 
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-community` 1.9.19 · verified on DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-community` 1.9.19 · verified on DSH Desktop [0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 

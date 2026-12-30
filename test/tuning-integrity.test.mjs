@@ -98,11 +98,17 @@ test("refusalRetry defaults on, maxRetries defaults 8 (range 1..10), explicit of
   assert.equal(fresh.refusalMaxRetries, 8);
   assert.equal(fresh.disableSessionTitleLlm, false);
 
-  // Legacy tuning.json without the v1.9.18 opt-in marker inherits the new default-on behavior.
-  fs.writeFileSync(file, JSON.stringify({ refusalRetry: false, refusalMaxRetries: 8 }));
-  const migrated = readTuning(home);
-  assert.equal(migrated.refusalRetry, true);
-  assert.equal(migrated.refusalMaxRetries, 8);
+  // Both legacy tuning.json and v1.9.18 explicit-off files (refusalRetryOptIn: true
+  // without v1.9.19's refusalRetryPrefVersion: 2) migrate to default-on.
+  for (const legacy of [
+    { refusalRetry: false, refusalMaxRetries: 8 },
+    { refusalRetry: false, refusalRetryOptIn: true, refusalMaxRetries: 3 },
+  ]) {
+    fs.writeFileSync(file, JSON.stringify(legacy));
+    const migrated = readTuning(home);
+    assert.equal(migrated.refusalRetry, true);
+    assert.equal(migrated.refusalMaxRetries, legacy.refusalMaxRetries);
+  }
 
   // Explicit settings via writeTuning persist across reads; 1 and 10 are valid bounds.
   for (const value of [1, 10]) {

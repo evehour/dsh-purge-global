@@ -341,6 +341,7 @@
   "maint.check": "コミュニティ更新を確認",
   "maint.noHistory": "最近の履歴はありません",
   "maint.history": "最近の履歴",
+  "maint.versions": "バージョン履歴",
   "maint.releases": "リリースノート",
   "maint.chooseRelease": "コミュニティリリースを選択",
   "maint.installSelected": "選択したバージョンをインストール",

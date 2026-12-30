@@ -346,6 +346,7 @@
   "maint.check": "업데이트 확인",
   "maint.noHistory": "기록된 작업이 없습니다.",
   "maint.history": "최근 동작",
+  "maint.versions": "버전 기록",
   "maint.releases": "릴리스 노트",
   "maint.chooseRelease": "설치할 버전 선택",
   "maint.installSelected": "선택한 버전 설치",

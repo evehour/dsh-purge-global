@@ -341,6 +341,7 @@
   "maint.check": "Verificar atualizações da comunidade",
   "maint.noHistory": "Nenhuma atividade recente",
   "maint.history": "Atividade recente",
+  "maint.versions": "Histórico de versões",
   "maint.releases": "Notas da versão",
   "maint.chooseRelease": "Escolha uma versão da comunidade",
   "maint.installSelected": "Instalar versão selecionada",

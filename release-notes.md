@@ -1,10 +1,12 @@
 # 1.9.19
 
-Default prompt restoration and refusal-retry defaults for **dsh-purge Global**.
+Default prompt restoration, refusal-retry defaults, DSH `0.4.0-rc.2` compatibility, KV-cache preservation, and quota-free update checks for **dsh-purge Global**.
 
 - Restored the default prompt baseline from `v1.9.16`.
-- Enabled **Automatic refusal retry** by default; explicit opt-outs are preserved.
-- Changed **Max retry attempts** to **1–10**, default **8**.
+- Enabled **Automatic refusal retry** by default (migrating existing `<=1.9.18` off settings to ON on upgrade) and updated **Max retry attempts** to **1–10**, default **8**.
+- Verified **DSH Desktop `0.4.0-rc.2`** (signed sidecars, Windows runtime release, compatibility declarations, and session migration; upstream `#683`).
+- Preserved LLM KV cache on non-Purge prompt deltas (`#55`), deferred `before-host-patches` apply snapshots until real writes, cached empty Windows registry probes, and added nuclei template pagination/categories (upstream `#306`, `#388`, `#501`).
+- Resolved stable updates and bootstrap installs from official `SHA256SUMS.txt` release assets without consuming anonymous GitHub API quota, isolated per-host cooldowns, and added on-demand **Version history** lookup (upstream `#675`).
 - Package: `dsh-purge-community-1.9.19.tgz`.
 
 # 1.9.18
