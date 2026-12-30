@@ -295,6 +295,24 @@ test('owner restart on Web reports a running task before restart preparation',as
   assert.match(body.error,/작업이 끝난 뒤/);
 });
 
+test('owner restart on Desktop proceeds to restart preparation without ReferenceError',async t=>{
+  const prevSurface=process.env.DSH_SURFACE;
+  const prevBase=process.env.DSH_BASE;
+  const f=fixture(t,{admit:owner},{list:()=>[]});
+  process.env.DSH_SURFACE='desktop';
+  process.env.DSH_BASE=f.home;
+  t.after(()=>{
+    if(prevSurface===undefined) delete process.env.DSH_SURFACE;else process.env.DSH_SURFACE=prevSurface;
+    if(prevBase===undefined) delete process.env.DSH_BASE;else process.env.DSH_BASE=prevBase;
+  });
+  const result=await f.call('/dsh-purge/restart');
+  assert.equal(result.status,200);
+  const body=JSON.parse(result.body);
+  assert.equal(body.ok,false);
+  assert.equal(body.restarting,false);
+  assert.doesNotMatch(String(body.error||''),/ReferenceError|runtimeOnly/);
+});
+
 test('the separate UI primes delayed owner injection before serving its first request',async()=>{
   let resolve,route;
   installRedteam({
