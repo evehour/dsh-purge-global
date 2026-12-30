@@ -1,3 +1,13 @@
+# 1.9.20
+
+Updated default prompt, Desktop restart fix, retry-count default migration, and accurate retried `tok/s` accounting for **dsh-purge Global**.
+
+- Updated the bundled default prompt for improved instruction compliance.
+- Fixed `ReferenceError: runtimeOnly is not defined` in `POST /dsh-purge/restart` when restarting DSH Desktop from the panel.
+- Migrated legacy `refusalMaxRetries: 3` defaults to **8** on upgrade while preserving custom values and explicit `1.9.20+` choices.
+- Accounted for discarded retry attempts' output tokens (exact provider `usage` or estimated cut-off CoT) in final `usage.outputTokens` so `tok/s` stays accurate without affecting `contextPressure`.
+- Package: `dsh-purge-community-1.9.20.tgz`.
+
 # 1.9.19
 
 Default prompt restoration, refusal-retry defaults, DSH `0.4.0-rc.2` compatibility, KV-cache preservation, and quota-free update checks for **dsh-purge Global**.

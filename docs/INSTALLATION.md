@@ -1,6 +1,6 @@
 # Installation, Upgrade, and Verification Guide
 
-Current version **1.9.19**. Supported installer platforms: Linux CLI/Web, macOS Desktop, and Windows 11 (PowerShell 5.1/7).
+Current version **1.9.20**. Supported installer platforms: Linux CLI/Web, macOS Desktop, and Windows 11 (PowerShell 5.1/7).
 
 ## Before Installing
 
