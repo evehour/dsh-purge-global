@@ -914,5 +914,16 @@
   "language.current": "Idioma actual",
   "language.change": "Cambiar idioma",
   "language.settings": "Idioma del panel",
-  "language.select": "Seleccionar idioma"
+  "language.select": "Seleccionar idioma",
+  "diagnostic.desktopMixed": "DSH Desktop {version} y {code} {actual} tienen versiones distintas. Repara DSH con el instalador oficial correspondiente.",
+  "diagnostic.desktopCli": "No se pudo verificar la CLI de escritorio ({reason}). Comprueba el paquete @deepseek-ai/dsh en el directorio de instalación.",
+  "scope.mode.agent": "Modo Agente (antes PTC)",
+  "scope.mode.chat": "Modo Chat",
+  "scope.mode.legacy": "Modo Heredado (antes Estándar)",
+  "scope.mode.minimal": "Modo Mínimo",
+  "scope.mode.creator": "Modo Creador (sesiones existentes)",
+  "scope.chatVisibility": "DSH controla la visibilidad en nuevas sesiones desde Modos de sesión → Ajustes avanzados.",
+  "scope.hidden": "Oculto en el menú de nuevas sesiones. Aún puedes seleccionarlo para sesiones existentes.",
+  "scope.history": "Solo se aplica a sesiones que eligieron el Modo Creador.",
+  "scope.migration": "El Modo Agente conserva tu selección de PTC. DSH reanuda las sesiones de Creador en Modo Heredado; aquí puedes seleccionarlas por separado."
 }

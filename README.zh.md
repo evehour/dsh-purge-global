@@ -80,7 +80,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 1. 启动一次 DSH 以完成初始化。
 2. 打开 **插件 → 实验性插件 → 更多**，启用 **自定义插件市场**。
 3. 前往 **浏览 → 添加索引源**，添加：
-   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+   `https://wnduddld0513.github.io/dsh-purge-global/index.json`
 4. 选择 `dsh-purge-community`（来源：`wnduddld0513/dsh-purge-global`）并安装。
 
 > **注意：** 请将 npm 注册表保持为默认设置。如果 `GET https://github.com/.../yaml` 返回 404 错误，请在 **插件 → 添加插件 → 安装源** 下选择官方 npm 注册表或你的私有注册表后重试。详情请参阅[安装地址示例](docs/INSTALLATION.md#install-addresses)。

@@ -914,5 +914,16 @@
   "language.current": "当前语言",
   "language.change": "更改语言",
   "language.settings": "面板语言",
-  "language.select": "选择语言"
+  "language.select": "选择语言",
+  "diagnostic.desktopMixed": "桌面版 {version} 与组件 {code} {actual} 版本不一致。请先用同一版本的官方安装包修复 DSH。",
+  "diagnostic.desktopCli": "桌面版命令行组件无法核实（{reason}）。请检查安装目录中的 @deepseek-ai/dsh 包。",
+  "scope.mode.agent": "智能体模式（原 PTC）",
+  "scope.mode.chat": "聊天模式",
+  "scope.mode.legacy": "传统模式（原标准）",
+  "scope.mode.minimal": "极简模式",
+  "scope.mode.creator": "创造模式（旧会话）",
+  "scope.chatVisibility": "是否在新会话中显示，由 DSH 的「会话模式 → 高级设置」控制。",
+  "scope.hidden": "DSH 已从新会话菜单中隐藏，仍可为旧会话单独选择。",
+  "scope.history": "仅用于原来选择创造模式的会话。",
+  "scope.migration": "智能体模式沿用 PTC 的选择。DSH 用传统模式继续旧的创造会话，两项在这里仍可分别勾选。"
 }

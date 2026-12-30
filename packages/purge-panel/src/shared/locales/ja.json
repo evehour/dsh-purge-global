@@ -914,5 +914,16 @@
   "language.current": "現在の言語",
   "language.change": "言語を変更",
   "language.settings": "パネル言語",
-  "language.select": "言語を選択"
+  "language.select": "言語を選択",
+  "diagnostic.desktopMixed": "DSH Desktop {version} と {code} {actual} のバージョンが一致しません。同じバージョンの公式インストーラーで DSH を修復してください。",
+  "diagnostic.desktopCli": "デスクトップ CLI を検証できませんでした（{reason}）。インストール先ディレクトリ内の @deepseek-ai/dsh パッケージを確認してください。",
+  "scope.mode.agent": "エージェントモード（旧 PTC）",
+  "scope.mode.chat": "チャットモード",
+  "scope.mode.legacy": "レガシーモード（旧標準）",
+  "scope.mode.minimal": "ミニマルモード",
+  "scope.mode.creator": "クリエイターモード（既存セッション）",
+  "scope.chatVisibility": "新規セッションでの表示は DSH の「セッションモード → 詳細設定」で制御されます。",
+  "scope.hidden": "新規セッションメニューからは非表示ですが、既存セッション用に個別選択できます。",
+  "scope.history": "以前にクリエイターモードを選択したセッションにのみ適用されます。",
+  "scope.migration": "エージェントモードは PTC の選択を引き継ぎます。DSH はクリエイターセッションをレガシーモードで再開しますが、ここでは別々に選択できます。"
 }

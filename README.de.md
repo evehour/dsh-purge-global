@@ -80,7 +80,7 @@ Diese URL verweist auf das neueste Release-Asset des Forks und nicht auf den Que
 1. Starten Sie DSH einmal, um es zu initialisieren.
 2. Öffnen Sie **Plugins → Experimentelle Plugins → Mehr** und aktivieren Sie **Benutzerdefinierter Plugin-Markt**.
 3. Gehen Sie zu **Durchsuchen → Indexquelle hinzufügen** und fügen Sie hinzu:
-   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+   `https://wnduddld0513.github.io/dsh-purge-global/index.json`
 4. Wählen Sie `dsh-purge-community` (Quelle: `wnduddld0513/dsh-purge-global`) aus und installieren Sie es.
 
 > **Hinweis:** Belassen Sie die npm-Registry auf ihrer Standardeinstellung. Wenn `GET https://github.com/.../yaml` einen 404-Fehler zurückgibt, wählen Sie unter **Plugins → Plugin hinzufügen → Installationsquelle** die offizielle npm-Registry oder Ihre private Registry aus und versuchen Sie es erneut. Weitere Informationen finden Sie in den [Beispielen für Installationsadressen](docs/INSTALLATION.md#install-addresses).

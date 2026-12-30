@@ -289,6 +289,34 @@ test('preset scope supports all and exclude modes cleanly', () => isolated(() =>
   assert.equal(injectionPolicy({...cfg,presetMode:'all'},context('Work')).allowed,true);
   assert.equal(injectionPolicy({presetMode:'bad'},context('Work')).allowed,false);
   assert.equal(injectionPolicy({...cfg,enabled:false},context('standard')).allowed,false);
+  // DSH 0.4.1 resumes retired Creator (cordis) sessions under Legacy (standard).
+  const creator=context('cordis');
+  const switchedCreator=context('standard');
+  switchedCreator.agent.session.events=[{type:'agent-preset/selected',data:{agentPreset:'cordis'}}];
+  const legacy=context('standard');
+  const ownCreator=context('cordis');
+  for (const c of [creator, switchedCreator, legacy, ownCreator]) {
+    const mounted = c === ownCreator ? 'cordis' : 'standard';
+    c.agent.ctx = {agentPresets:{composedPreset:()=>mounted,presetForSession:()=>mounted}};
+    assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['cordis']},c).allowed,c===legacy);
+    assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['standard']},c).allowed,c!==legacy);
+  }
+  switchedCreator.agent.session.events.push({type:'agent-preset/selected',data:{agentPreset:'standard'}});
+  assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['cordis']},switchedCreator).allowed,true);
+  assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['standard']},switchedCreator).allowed,false);
+  // Projection lookup avoids copying full event histories when available.
+  for (const [c,raw] of [[creator,'cordis'],[legacy,'standard']]) {
+    c.agent.session.id='same';
+    c.agent.session.snapshotEvents=()=>{throw Error('must not scan history')};
+    c.agent.ctx.sessionProjections={getProjections(session,keys){
+      assert.equal(session,c.agent.session);
+      assert.deepEqual(keys,['agentPreset']);
+      return {values:{agentPreset:raw}};
+    }};
+  }
+  creator.agent.session.header.agentPreset='chat';
+  assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['cordis']},creator).allowed,false);
+  assert.equal(injectionPolicy({presetMode:'exclude',excludePresets:['cordis']},legacy).allowed,true);
 }));
 
 test('model allowlist hides purge assembly and host fallback for unlisted models', () => isolated(() => {

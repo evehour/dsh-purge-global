@@ -99,7 +99,9 @@ export function PresetSettings({ active }) {
     setNotice(null);
   }
 
-  const roster = saved?.presets || [];
+  const roster = (saved?.presets || []).map((row) =>
+    row.mode ? { ...row, name: t("scope.mode." + row.mode) } : row,
+  );
   const isInternalPreset = (row) =>
     /-child-|:child:/.test(String(row.id || ""));
   const idOf = (row) => row.id.toLowerCase();
@@ -168,6 +170,9 @@ export function PresetSettings({ active }) {
         { className: "dshpp-scope-body", "aria-busy": busy },
         saved.config.enabled === false &&
           h("p", { className: "pg-banner" }, t("scope.disabled")),
+        !isAll &&
+          roster.some((row) => row.mode === "creator") &&
+          h("p", { className: "dshpp-scope-muted" }, t("scope.migration")),
         h(
           "div",
           { className: "pg-list" },
@@ -267,6 +272,23 @@ export function PresetSettings({ active }) {
                             t("scope.internal"),
                           ),
                       ),
+                      row.mode === "chat" &&
+                        !row.hidden &&
+                        h(
+                          "p",
+                          { className: "pg-row-desc" },
+                          t("scope.chatVisibility"),
+                        ),
+                      row.hidden &&
+                        h(
+                          "p",
+                          { className: "pg-row-desc" },
+                          t(
+                            row.mode === "creator"
+                              ? "scope.history"
+                              : "scope.hidden",
+                          ),
+                        ),
                       row.broken &&
                         h("p", { className: "pg-row-desc" }, row.broken),
                     ),

@@ -27,6 +27,7 @@ import { installLegacyVisibility } from "./state/legacy-visibility.js";
 import { createRuntime } from "./state/runtime-lifecycle.js";
 import { installRewindDraftSync } from "./components/rewind.js";
 import { WelcomeNotice } from "./components/welcome.js";
+import WELCOME_CSS from "./styles/welcome.css";
 import { EnvAdaptSendGate } from "./components/env-gate.js";
 import { CompactionGuardNotice } from "./components/compaction-guard.js";
 
@@ -166,68 +167,67 @@ function LanguageSelectNotice() {
       setBusy(false);
     }
   };
+  const onLanguageChange = async (e) => {
+    const nextLang = e.target.value;
+    setState((prev) => (prev ? { ...prev, language: nextLang } : prev));
+    try {
+      await ensureLanguageLoaded(nextLang);
+      setLanguage(nextLang);
+    } catch {
+      /* keep fallback locale if chunk load fails */
+    }
+  };
   return h(
     "div",
     {
-      style: {
-        position: "fixed",
-        inset: 0,
-        zIndex: 10000,
-        background: "rgba(0,0,0,.45)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      },
+      className: "dshpp-welcome-mask dshpp-lang-mask",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "dshpp-lang-title",
     },
+    h("style", null, WELCOME_CSS),
     h(
       "div",
-      {
-        role: "dialog",
-        "aria-modal": "true",
-        style: {
-          background: "var(--dsh-bg, #1f1f1f)",
-          color: "var(--dsh-fg, #eee)",
-          padding: "24px",
-          borderRadius: "12px",
-          maxWidth: "420px",
-          width: "calc(100% - 32px)",
-          boxShadow: "0 12px 40px rgba(0,0,0,.4)",
-        },
-      },
-      h(
-        "h2",
-        { style: { margin: "0 0 8px" } },
-        translate("language.popupTitle"),
-      ),
+      { className: "dshpp-welcome-card dshpp-lang-card" },
+      h("h2", { id: "dshpp-lang-title" }, translate("language.popupTitle")),
       h(
         "p",
-        { style: { margin: "0 0 16px", opacity: 0.8 } },
+        { className: "dshpp-welcome-lead dshpp-lang-lead" },
         translate("language.popupText"),
       ),
       h(
-        "select",
-        {
-          value: state.language,
-          onChange: (e) => setState({ ...state, language: e.target.value }),
-          style: { width: "100%", padding: "8px", marginBottom: "16px" },
-        },
-        PANEL_LANGUAGES.map((code) =>
-          h(
-            "option",
-            { key: code, value: code },
-            PANEL_LANGUAGE_NAMES[code] || code,
+        "div",
+        { className: "dshpp-lang-select-wrap" },
+        h(
+          "select",
+          {
+            className: "dshpp-lang-select",
+            value: state.language,
+            disabled: busy,
+            "aria-label": translate("language.select"),
+            onChange: onLanguageChange,
+          },
+          PANEL_LANGUAGES.map((code) =>
+            h(
+              "option",
+              { key: code, value: code },
+              PANEL_LANGUAGE_NAMES[code] || code,
+            ),
           ),
         ),
       ),
       h(
-        "button",
-        {
-          type: "button",
-          onClick: save,
-          disabled: busy,
-          style: { padding: "8px 16px" },
-        },
-        translate("language.save"),
+        "div",
+        { className: "dshpp-welcome-ops" },
+        h(
+          "button",
+          {
+            type: "button",
+            onClick: save,
+            disabled: busy,
+          },
+          translate("language.save"),
+        ),
       ),
     ),
   );

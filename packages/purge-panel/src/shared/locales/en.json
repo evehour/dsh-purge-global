@@ -922,5 +922,16 @@
   "language.current": "Current language",
   "language.change": "Change language",
   "language.settings": "Panel language",
-  "language.select": "Select language"
+  "language.select": "Select language",
+  "diagnostic.desktopMixed": "DSH Desktop {version} and {code} {actual} have different versions. Repair DSH with the matching official installer.",
+  "diagnostic.desktopCli": "Could not verify the desktop CLI ({reason}). Check the @deepseek-ai/dsh package in the installation directory.",
+  "scope.mode.agent": "Agent Mode (formerly PTC)",
+  "scope.mode.chat": "Chat Mode",
+  "scope.mode.legacy": "Legacy Mode (formerly Standard)",
+  "scope.mode.minimal": "Minimal Mode",
+  "scope.mode.creator": "Creator Mode (existing sessions)",
+  "scope.chatVisibility": "DSH controls visibility for new sessions under Session Modes → Advanced Settings.",
+  "scope.hidden": "Hidden from the new session menu. You can still select it for existing sessions.",
+  "scope.history": "Only applies to sessions that selected Creator Mode.",
+  "scope.migration": "Agent Mode keeps your PTC selection. DSH resumes Creator sessions in Legacy Mode. You can still select them separately here."
 }

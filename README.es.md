@@ -80,7 +80,7 @@ Esta URL apunta al archivo de la última versión de la bifurcación en lugar de
 1. Inicia DSH una vez para inicializarlo.
 2. Abre **Plugins → Experimental plugins → More** y habilita **Custom plugin market**.
 3. Ve a **Browse → Add index source** y añade:
-   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+   `https://wnduddld0513.github.io/dsh-purge-global/index.json`
 4. Selecciona `dsh-purge-community` (fuente: `wnduddld0513/dsh-purge-global`) e instala.
 
 > **Nota:** Mantén el registro de npm en su configuración predeterminada. Si `GET https://github.com/.../yaml` devuelve un error 404, elige el registro oficial de npm o tu registro privado en **Plugins → Add plugin → Install source** y vuelve a intentarlo. Consulta [ejemplos de direcciones de instalación](docs/INSTALLATION.md#install-addresses) para más detalles.

@@ -80,7 +80,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 1. DSH を一度起動して初期化します。
 2. **Plugins → Experimental plugins → More** を開き、**Custom plugin market** を有効にします。
 3. **Browse → Add index source** に移動し、以下を追加します。
-   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+   `https://wnduddld0513.github.io/dsh-purge-global/index.json`
 4. `dsh-purge-community`（ソース：`wnduddld0513/dsh-purge-global`）を選択してインストールします。
 
 > **注:** npm レジストリはデフォルト設定のままにしてください。もし `GET https://github.com/.../yaml` が 404 エラーを返す場合は、**Plugins → Add plugin → Install source** で公式 npm レジストリまたはプライベートレジストリを選択して再試行してください。詳細は [インストールアドレスの例](docs/INSTALLATION.md#install-addresses) を参照してください。

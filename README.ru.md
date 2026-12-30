@@ -80,7 +80,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 1. Запустите DSH один раз для инициализации.
 2. Откройте **Плагины → Экспериментальные плагины → Ещё** и включите **Пользовательский маркет плагинов**.
 3. Перейдите в **Обзор → Добавить источник индекса** и добавьте:
-   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+   `https://wnduddld0513.github.io/dsh-purge-global/index.json`
 4. Выберите `dsh-purge-community` (источник: `wnduddld0513/dsh-purge-global`) и установите.
 
 > **Примечание:** Оставьте реестр npm со значением по умолчанию. Если `GET https://github.com/.../yaml` возвращает ошибку 404, выберите официальный реестр npm или свой приватный реестр в разделе **Плагины → Добавить плагин → Источник установки** и повторите попытку. Подробности см. в разделе [примеры адресов установки](docs/INSTALLATION.md#install-addresses).
