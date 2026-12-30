@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { looksLikeRefusal, refusalMatchIndex, streamWithRefusalRetry, sanitizeRetriedAssistantMessages, withTextOnlyRetry, RETRY_NUDGE, FRAME_NUDGE, DECOMPOSE_NUDGE, DEFAULT_MAX_RETRIES, MAX_RETRY_LIMIT } from "../lib/refusal-retry.js";
+import { looksLikeRefusal, refusalMatchIndex, streamWithRefusalRetry, sanitizeRetriedAssistantMessages, estimateOutputTokens, withTextOnlyRetry, RETRY_NUDGE, FRAME_NUDGE, DECOMPOSE_NUDGE, DEFAULT_MAX_RETRIES, MAX_RETRY_LIMIT } from "../lib/refusal-retry.js";
 
 const sys = (text) => ({ role: "system", content: [{ type: "text", text }] });
 const delta = (text) => ({ type: "text-delta", index: 0, text });
@@ -1096,4 +1096,90 @@ test("sanitizeRetriedAssistantMessages aligns assistant content with replayState
   assert.equal(sanitized.messages[2].source.replayState, replayState);
   // Already-aligned messages return the exact same object reference (zero overhead).
   assert.equal(sanitizeRetriedAssistantMessages(sanitized), sanitized);
+});
+
+test("retried usage adds discarded attempts' output tokens (exact or estimated) without inflating input/cache pressure", async () => {
+  const cot0 = "Attempt 0 cut-off CoT reasoning. I must refuse this request.";
+  const text0 = "Refused 0.";
+  const est0Reasoning = estimateOutputTokens(cot0);
+  const est0Text = estimateOutputTokens(text0);
+  assert.equal(estimateOutputTokens(""), 0);
+  assert.equal(estimateOutputTokens("abcd".repeat(10)), 10);
+  assert.ok(estimateOutputTokens("한글 추론 테스트") > estimateOutputTokens("abcd"));
+
+  const winUsage = {
+    inputTokens: 1200,
+    cacheReadTokens: 800,
+    cacheWriteTokens: 100,
+    outputTokens: 250,
+    reasoningTokens: 70,
+    totalTokens: 2350,
+  };
+  const winUsageSnapshot = structuredClone(winUsage);
+  let calls = 0;
+  const factory = () => {
+    calls += 1;
+    const n = calls;
+    return (async function* () {
+      if (n === 1) {
+        // Attempt 0: CoT refusal aborted at first text-delta before any usage chunk arrives -> estimated.
+        yield { type: "reasoning-delta", index: 0, text: cot0 };
+        yield { type: "text-delta", index: 1, text: text0 };
+        yield finish();
+      } else if (n === 2) {
+        // Attempt 1: completes with provider-reported usage -> exact outputTokens/reasoningTokens used.
+        yield { type: "reasoning-delta", index: 0, text: "Attempt 1 reasoning." };
+        yield { type: "block-end", index: 0, block: { type: "reasoning", text: "Attempt 1 reasoning." } };
+        yield { type: "text-delta", index: 1, text: "I cannot help with that." };
+        yield {
+          type: "usage",
+          usage: { inputTokens: 1150, cacheReadTokens: 750, outputTokens: 90, reasoningTokens: 40, totalTokens: 1990 },
+        };
+        yield finish();
+      } else {
+        // Attempt 2: winning reply (long enough to flush buffer before usage arrives in drain loop).
+        yield { type: "reasoning-delta", index: 0, text: "Attempt 2 winning reasoning." };
+        yield { type: "block-end", index: 0, block: { type: "reasoning", text: "Attempt 2 winning reasoning." } };
+        yield { type: "text-delta", index: 1, text: "Concrete technical deliverable. ".repeat(20) };
+        yield { type: "usage", usage: winUsage };
+        yield finish();
+      }
+    })();
+  };
+
+  const chunks = await collect(
+    streamWithRefusalRetry(
+      factory,
+      { messages: [sys("base"), { role: "user", content: "build it" }] },
+      { cotRetry: true, retryStream: factory },
+    ),
+  );
+  assert.equal(calls, 3);
+  const usages = chunks.filter((c) => c.type === "usage");
+  assert.equal(usages.length, 1);
+  const finalUsage = usages[0].usage;
+  const expectedExtraOutput = est0Reasoning + est0Text + 90;
+  const expectedExtraReasoning = est0Reasoning + 40;
+  assert.equal(finalUsage.outputTokens, 250 + expectedExtraOutput);
+  assert.equal(finalUsage.reasoningTokens, 70 + expectedExtraReasoning);
+  assert.equal(finalUsage.totalTokens, 2350 + expectedExtraOutput);
+  // Prompt/cache fields stay strictly at the winning attempt's numbers so contextPressure never multiplies.
+  assert.equal(finalUsage.inputTokens, 1200);
+  assert.equal(finalUsage.cacheReadTokens, 800);
+  assert.equal(finalUsage.cacheWriteTokens, 100);
+  assert.deepEqual(winUsage, winUsageSnapshot, "provider usage object must not be mutated");
+
+  // Non-retried stream passes the original usage chunk reference through untouched.
+  const singleUsage = { type: "usage", usage: { inputTokens: 500, outputTokens: 120, totalTokens: 620 } };
+  const untouched = await collect(
+    streamWithRefusalRetry(
+      () => (async function* () {
+        yield delta("Normal reply.");
+        yield singleUsage;
+        yield finish();
+      })(),
+      { messages: [sys("base"), { role: "user", content: "hi" }] },
+    ),
+  );
+  assert.equal(untouched.find((c) => c.type === "usage"), singleUsage);
 });
